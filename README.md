@@ -78,6 +78,9 @@ nih-chestxray-ml/
 │   ├── models/
 │   │   ├── resnet18_best.pth
 │   │   └── scratch_cnn_best.pth
+evaluation.ipynb
+│   ├── experiments/
+│   │   └── 01_learning_rate_schedule.ipynb
 │   └── src/
 │       ├── data_loader.py
 │       ├── transforms.py
