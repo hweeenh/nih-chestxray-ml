@@ -104,7 +104,7 @@ Evaluation metrics included:
 - ROC-AUC
 - Average Precision
 
-Classification thresholds were selected using validation data by maximising F1-score, then applied unchanged to the test set.
+An operating threshold was selected using validation data to achieve a target sensitivity of at least 90%, reflecting a screening-oriented preference for detecting positive cases. The selected threshold was then applied unchanged to the held-out test set.
 
 Confusion matrices, ROC curves and precision-recall curves were used to examine model performance.
 
@@ -114,9 +114,11 @@ Grad-CAM was applied to selected ResNet18 predictions to investigate the image r
 
 Two true-positive and two false-negative examples, each from a different patient, were examined.
 
-The visualisations provided an opportunity to assess whether the model highlighted anatomically plausible regions. Some examples showed attention around the lung bases, while others highlighted less relevant structures or medical devices.
+The visualisations showed varied model behaviour. While some examples highlighted anatomically plausible regions around the lung bases, one true-positive prediction showed strong activation around a medical device, while a false-negative prediction showed activation around the shoulder region. 
 
-These observations highlight the importance of evaluating model behaviour beyond quantitative classification metrics.
+These observations raise the possibility that the model may rely on incidental or less relevant image features rather than consistently focusing on pathological findings. However, Grad-CAM provides coause visual explanations and is unable to establish exact features used by the model.
+
+These observations highlight the importance of combining quantitative evaluation with clinical understanding when assessing medical imaging AI systems.
 
 ## Results
 
@@ -146,12 +148,40 @@ Despite the improvement, ResNet18 still failed to identify 44 of the 150 Effusio
 
 These results demonstrate the benefit of transfer learning for this classification task, but do not establish clinical reliability.
 
+### Learning-Rate Scheduling
+
+A further experiment compared fixed learning rates against a StepLR learning-rate schedule during ResNet18 fine-tuning.
+
+The fixed learning-rate model achieved a higher best validation ROC-AUC (0.9259), while the StepLR model achieved a higher held-out test ROC-AUC (0.7687 versus 0.7304).
+
+This difference between validation and test performance highlights the challenges of model generalisation and the importance of evaluating training strategies on unseen data. The results should be interpreted cautiously, as each configuration was evaluated in a single experimental run.
+
+### Operating Threshold and Test Evaluation
+
+The StepLR model's operating threshold was selected using validation data. A threshold of 0.3501 achieved 91.18% sensitivity and 78.60% specificity on validation data.
+
+When applied unchanged to the held-out test set, the model achieved:
+
+| Metric | Result |
+|---|---:|
+| ROC-AUC | 0.7687 |
+| Accuracy | 0.5658 |
+| Sensitivity | 0.8867 |
+| Specificity | 0.4195 |
+| Precision | 0.4105 |
+| F1-score | 0.5612 |
+
+The model detected 133 of 150 positive cases, with 17 false negatives and 191 false positives.
+
+Although sensitivity remained relatively high, the lower test specificity indicates a substantial false-positive burden. This highlights the trade-off involved in selecting an operating threshold for a screening-oriented application.
+
 ## Limitations
 
 Several limitations should be considered:
 
 - The dataset represents a relatively small, curated subset of the original NIH Chest X-ray dataset.
 - The held-out test set contains only 52 unique patients, with multiple images contributed by many patients.
+- NIH ChestX-ray14 labels were extracted from radiology reports using automated text-mining methods and may contain inaccuracies or uncertainty.
 - Differences in class prevalence and AP/PA projection distribution may affect generalisability.
 - The classification task distinguishes Effusion-positive images from No Finding images; it does not localise effusions or establish their clinical significance.
 - Grad-CAM provides coarse visual explanations and does not prove that the model relies on clinically meaningful features.
@@ -165,11 +195,12 @@ My clinical knowledge helped me understand the radiographic data, recognise rele
 
 The project also reinforced an important distinction between quantitative model performance and clinically meaningful interpretation. Although ResNet18 demonstrated better classification performance than the scratch CNN, its visualisations showed that predictions may still be influenced by incidental or less relevant image features.
 
-Overall, this project represents an initial step towards bridging my experience in diagnostic radiography with technical capabilities in machine learning and medical imaging AI.
+Further experiments involving learning-rate scheduling, operating-threshold selection and error analysis provided additional insight into model generalisation and the trade-offs between sensitivity and specificity. The patient-level separation checks also reinforced the importance of preventing data leakage when evaluating medical imaging models.
+
+These experiments strengthened my understanding that developing medical imaging AI involves more than improving classification metrics. It also requires careful evaluation of model behaviour, awareness of potential biases and consideration of how predictions might translate into clinical practice.
 
 ## Project Structure
 
-```text
 transfer-learning-resnet/
 ├── README.md
 ├── requirements.txt
@@ -180,6 +211,9 @@ transfer-learning-resnet/
 │   ├── 04_scratch_cnn.ipynb
 │   ├── 05_resnet18_transfer_learning.ipynb
 │   └── 06_model_evaluation.ipynb
+├── experiments/
+│   ├── 01_learning_rate_schedule.ipynb
+│   └── 02_operating_threshold_and_error_analysis.ipynb
 ├── src/
 │   ├── __init__.py
 │   ├── data_loader.py
@@ -187,7 +221,10 @@ transfer-learning-resnet/
 │   └── models.py
 ├── results/
 └── models/
-```
+    ├── resnet18_best.pth
+    ├── scratch_cnn_best.pth
+    ├── resnet18_fixed_lr_best.pth
+    └── resnet18_step_lr_best.pth
 
 ## Running the Project
 
@@ -201,7 +238,7 @@ The project was developed using:
 
 Package dependencies and versions are documented in 'requirements.txt'.
 
-Note: Training reproducibility may vary across hardward and software configurations.
+Note: Training reproducibility may vary across hardware and software configurations.
 
 ### Requirements
 
@@ -240,6 +277,13 @@ For the complete workflow, execute the notebooks in numerical order:
 6. `06_model_evaluation.ipynb`
 
 The model evaluation notebook loads the checkpoints generated by the two training notebooks.
+
+### Additional Experiments
+
+After completing the main workflow, the following notebooks explore further model evaluation and training improvements:
+
+1. `experiments/01_learning_rate_schedule.ipynb` — compares fixed and decaying learning-rate strategies.
+2. `experiments/02_operating_threshold_and_error_analysis.ipynb` — selects an operating threshold using validation data, evaluates the model on the held-out test set, and examines patient-level separation and model limitations.
 
 ## Dataset Source and Acknowledgement
 
