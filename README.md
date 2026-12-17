@@ -13,11 +13,12 @@ The main objective is to develop practical experience in medical image preproces
 
 This repository explores binary chest X-ray classification using deep learning and machine learning approaches.
 
-The CNN is the primary project, with MLP and metadata-only experiments serving as supporting baselines.
+The CNN experiments are the primary focus of this repository, including both a CNN trained from scratch and a ResNet18 transfer-learning approach. MLP and metadata-only experiments serve as supporting baselines.
 
 | Project | Description |
 |---|---|
-| [CNN — Main Project](cnn/README.md) | CNN architecture, image augmentation, class weighting and evaluation |
+| [CNN](cnn/README.md) | CNN architecture, image augmentation, class weighting and evaluation |
+| [ResNet18 Transfer Learning](transfer-learning-resnet/README.md) | Transfer learning, learning-rate scheduling, model evaluation and Grad-CAM interpretation |
 | [MLP Baseline](mlp/README.md) | Multilayer perceptron baseline with and without class weighting |
 | [Tabular Baseline](tabular-baseline/README.md) | Metadata-only classification baseline |
 
@@ -74,13 +75,15 @@ nih-chestxray-ml/
 │   │   ├── 03_data_preprocessing.ipynb
 │   │   ├── 04_scratch_cnn.ipynb
 │   │   ├── 05_resnet18_transfer_learning.ipynb
-│   │   └── 06_scratch_vs_resnet18_ evaluation.ipynb
+│   │   └── 06_scratch_vs_resnet18_evaluation.ipynb
 │   ├── models/
 │   │   ├── resnet18_best.pth
+│   │   ├── resnet18_fixed_lr_best.pth
+│   │   ├── resnet18__step_lr_best.pth
 │   │   └── scratch_cnn_best.pth
-evaluation.ipynb
 │   ├── experiments/
-│   │   └── 01_learning_rate_schedule.ipynb
+│   │   ├── 01_learning_rate_schedule.ipynb
+│   │   └── 02_operating_threshold_and_error_analysis.ipynb
 │   └── src/
 │       ├── data_loader.py
 │       ├── transforms.py
@@ -155,14 +158,15 @@ Follow the data preparation instructions to:
 3. Preprocess the selected images.
 4. Generate the processed image tensors required by the MLP and CNN notebooks.
 
-Detailed commands and file requirements will be documented once the data preparation workflow has been verified.
-
 ### 4. Run the experiments
 
 The main experiment notebooks are:
 
 - **MLP:** `mlp/notebooks/01_mlp_model_development.ipynb`
-- **CNN:** `cnn/notebooks/03_cnn_model_development.ipynb`
+- **CNN (trained from scratch):** `cnn/notebooks/03_cnn_model_development.ipynb`
+- **ResNet18 Transfer Learning:** `transfer-learning-resnet/notebooks/05_resnet18_transfer_learning.ipynb`
+
+For further experiments, including learning-rate scheduling and operating-threshold evaluation, refer to the `transfer-learning-resnet/notebooks/experiments/` directory.
 
 Open the notebooks in VS Code or Jupyter and execute the cells in order after completing the dataset preparation steps.
 
@@ -182,12 +186,16 @@ The augmented and weighted CNN achieved higher accuracy, precision, and F1-score
 
 These findings highlight the importance of evaluating multiple performance metrics when working with imbalanced medical image datasets, rather than relying on accuracy alone.
 
+The ResNet18 transfer-learning experiment achieved a test ROC-AUC of 0.7687. An operating threshold of 0.3501, selected using validation data to target at least 90% sensitivity, produced 88.67% sensitivity and 41.95% specificity on the held-out test set. Compared with the metadata-only XGBoost baseline (AUC 0.6750), the ResNet18 achieved a higher observed AUC, although the different evaluation methodologies mean this comparison should be interpreted cautiously.
+
 ## Limitations
 
 - The experiments use a subset of the NIH ChestX-ray14 dataset.
 - Images were resized to 64 × 64 pixels, which may result in the loss of clinically relevant detail.
 - The classification task is limited to Effusion versus No Finding.
 - The models have not been evaluated on an independent external dataset.
+- Labels are derived from radiology reports using automated text-mining methods and may contain inaccuracies.
+- Grad-CAM observations suggest potential shortcut learning, with some predictions focusing on features such as medical devices rather than necessarily relevant pathological findings.
 
 ## Disclaimer
 

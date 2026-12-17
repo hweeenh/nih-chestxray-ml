@@ -4,7 +4,7 @@
 
 This project establishes a **metadata-only baseline** for predicting Effusion using the NIH ChestX-ray14 dataset.
 
-**Key finding:** Tabular metadata alone yields a mean ROC-AUC of approximately **0.67** for Effusion prediction, establishing a baseline for comparison against image-based models to be developed.
+**Key finding:** Tabular metadata alone yields a mean ROC-AUC of approximately **0.67** for Effusion prediction, establishing a baseline for comparison against image-based models.
 
 ## Methodology
 
@@ -25,23 +25,24 @@ This project establishes a **metadata-only baseline** for predicting Effusion us
 
 XGBoost achieved the strongest ranking performance. However, it produced almost no positive predictions at the default 0.5 threshold, highlighting the importance of evaluating threshold-dependent metrics separately.
 
-SHAP identified follow-up number as the most influential feature, followed by patient age. Removing follow-up number reduced ROC-AUC to 0.582, suggesting substantial dependence on this feature and possible dataset-specific patterns.
+SHAP identified follow-up number as the most influential feature, followed by patient age. Removing follow-up number reduced ROC-AUC to 0.582. The substantial influence of follow-up number raises the possibility that the model is capturing dataset-specific examination patterns rather than purely clinical characteristics associated with Effusion.
 
 ## Clinical Interpretation
 
 Metadata contains some predictive signal for Effusion, but its performance is limited. View position had relatively little influence on the fitted model, despite differences in Effusion prevalence between AP and PA images in the dataset. These findings represent associations with dataset labels, not causal relationships or confirmed clinical diagnoses.
 
-## Next Phase: Image-Based Modelling
+## Comparison with Image-Based Modelling
 
-**Phase 3 — CNN on chest X-ray images**
+The subsequent ResNet18 transfer-learning experiment achieved a held-out test ROC-AUC of 0.7687, compared with the XGBoost metadata baseline's mean cross-validation ROC-AUC of 0.6750, suggesting that image-based features may provide additional predictive information beyond the selected metadata features.
 
-The next stage will train an image-based model to learn visual features directly from chest X-ray pixels. Its performance will be compared against this metadata-only ROC-AUC baseline of 0.675 to investigate whether radiographic image features provide additional predictive value.
+However, the 2 results were obtained using different evaluation methodologies: 5-fold patient-grouped cross-validation for XGBoost and a held-out test set for ResNet18. Therefore, this comparison is contextual rather than a direct benchmark.
 
-The longer-term goal is to compare metadata-only, image-only, and potentially combined models using patient-level validation.
+The longer-term goal is to investigate whether combining metdata and image-based features could further improve classification performance.
 
 ## Limitations
 
 - NIH labels may be noisy and are not independently verified diagnoses.
 - Follow-up number may capture dataset-specific patterns.
 - Internal cross-validation does not establish generalisation to other hospitals.
+- The baseline uses a limited set of demographic and examination metadata features and does not incorporate radiographic image information.
 - This educational project is not intended for clinical diagnosis.
